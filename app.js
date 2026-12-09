@@ -689,7 +689,7 @@ function playUiSound(kind='button'){
     resumeSound();
     const preset=uiSounds[kind], now=soundContext.currentTime, floor=.0001;
     const master=soundContext.createGain();
-    master.gain.value=.5;
+    master.gain.value=.4;
     master.connect(soundContext.destination);
     const voices=[[1,0],[preset.secondPitch,preset.secondDelay]];
     let remaining=voices.length;
