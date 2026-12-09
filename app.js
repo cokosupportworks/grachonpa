@@ -454,12 +454,13 @@ function move(e){
 }
 function addShape(box){
   if(!box||box.w<2||box.h<2)return;
-  const r=newRegion(box);record();state.regions.push(r);selectRegion(r.id);
+  const r=newRegion(box);record();state.regions.push(r);
   if($('instant').checked){
     const promised=state.instantIndex??Math.max(0,state.regions.filter(a=>a.included).length-1);
     state.instantIndex=promised+1;
     enqueueInstant(r,promised);
   }
+  selectRegion(r.id);
 }
 function completePolygon(){
   if(state.poly.length<3)return;
@@ -655,39 +656,42 @@ function remember(blob,name,label){
 let writeChain=Promise.resolve();
 let soundContext;
 const saveSounds=new Map();
-function prepareSaveSound(cue){
+function preloadSaveSounds(){
   const Context=window.AudioContext||window.webkitAudioContext;
-  if(!Context||!cue)return Promise.resolve(null);
-  try{
-    soundContext??=new Context();
-    // Resume directly in the save gesture, before encoding or downloads.
-    const ready=soundContext.state==='running'?Promise.resolve():soundContext.resume();
-    if(!saveSounds.has(cue)){
-      saveSounds.set(cue,fetch('./'+cue+'.wav').then(response=>{
-        if(!response.ok)throw new Error('効果音を読み込めません');
-        return response.arrayBuffer();
-      }).then(bytes=>soundContext.decodeAudioData(bytes)).catch(()=>{
-        saveSounds.delete(cue);
-        return null;
-      }));
-    }
-    return Promise.all([ready,saveSounds.get(cue)]).then(([,buffer])=>buffer).catch(()=>null);
-  }catch{return Promise.resolve(null);}
+  if(!Context)return;
+  try{soundContext=new Context();}catch{return;}
+  for(const cue of ['chonpa','matomete'])loadSaveSound(cue);
 }
-function playSaveSound(buffer){
-  if(!buffer||soundContext.state!=='running')return;
-  const player=soundContext.createBufferSource();
-  player.buffer=buffer;
-  player.connect(soundContext.destination);
-  player.start();
+function loadSaveSound(cue){
+  if(!saveSounds.has(cue)){
+    saveSounds.set(cue,fetch('./'+cue+'.wav').then(response=>{
+      if(!response.ok)throw new Error('効果音を読み込めません');
+      return response.arrayBuffer();
+    }).then(bytes=>soundContext.decodeAudioData(bytes)).catch(()=>{
+      saveSounds.delete(cue);
+      return null;
+    }));
+  }
+  return saveSounds.get(cue);
+}
+function playSaveSound(cue){
+  if(!soundContext||!cue)return;
+  try{
+    // Unlock audio during the gesture and schedule it independently of the save.
+    if(soundContext.state!=='running')soundContext.resume().catch(()=>{});
+    loadSaveSound(cue).then(buffer=>{
+      if(!buffer)return;
+      const player=soundContext.createBufferSource();
+      player.buffer=buffer;
+      player.connect(soundContext.destination);
+      player.start();
+    }).catch(()=>{});
+  }catch{}
 }
 function enqueue(job,instant){
-  const sound=prepareSaveSound(job.cue);
+  playSaveSound(job.cue);
   const next=writeChain.then(()=>writeJob(job,instant));
   writeChain=next.catch(()=>{});
-  next.then(done=>{
-    if(done.length)sound.then(playSaveSound).catch(()=>{});
-  }).catch(()=>{});
   return next;
 }
 function enqueueInstant(r,index){enqueue({...makeJob([r],index),cue:'chonpa'},true).catch(error=>announce(error.message));}
@@ -859,5 +863,6 @@ function showStartup(){
   }
 }
 showStartup();
+preloadSaveSounds();
 new ResizeObserver(renderStage).observe(viewport);
 refresh();loadDemo();
