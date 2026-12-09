@@ -31,6 +31,6 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | `sample.png` | 動作確認用の13個入りサンプル |
 | `chonpa.wav` | 選択分を保存・囲むたび保存の効果音 |
 | `matomete.wav` | 「書き出す」の効果音 |
-| `branding/` | 起動画面・左上ロゴ・ファビコン・Apple Touch IconのPNG |
+| `branding/` | 起動画面とアイコン用のイラスト、ヘッダー用の `gralogo.png` |
 
 編集を再開するには、メニューの「プロジェクトを保存」で `.grachonpa` ファイルを作り、「プロジェクトを開く」から読み込みます。プロジェクトには使用画像が含まれます。
