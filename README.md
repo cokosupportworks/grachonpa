@@ -15,7 +15,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ## Webに公開する
 
 1. ZIPを展開します。
-2. `index.html`、`style.css`、`engine.js`、`app.js`、`sample.png`、`chonpa.wav`、`matomete.wav` と、`branding/` フォルダを静的Webホスティングの公開ディレクトリに配置します。ZIP内のフォルダ構成を保ってください。
+2. `index.html`、`style-v2.css`、`engine.js`、`app.js`、`sample.png`、`chonpa.wav`、`matomete.wav` と、`branding/` フォルダを静的Webホスティングの公開ディレクトリに配置します。ZIP内のフォルダ構成を保ってください。旧版からの更新時も、新しい `index.html` と `style-v2.css` を一緒に配置してください。
 3. ホスティングのHTTPS URLを開き、サンプルの表示と書き出しを確認します。同じURLをiPhone・iPadからも開けます。Safariの共有メニューから「ホーム画面に追加」すると、専用アイコンを使って起動できます。
 
 ビルド、ライブラリのインストール、APIキー、サーバー側の画像処理は不要です。画像と編集内容はブラウザで処理されます。複数画像はZIPとして取得できます。保存先フォルダの直接指定は、対応するブラウザで利用できます。他の環境ではブラウザのダウンロードを使います。
@@ -25,7 +25,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | ファイル | 内容 |
 | --- | --- |
 | `index.html` | 画面と設定フォーム |
-| `style.css` | Mac・iPhone・iPad向けのレイアウトとスタイル |
+| `style-v2.css` | Mac・iPhone・iPad向けのレイアウトとスタイル |
 | `app.js` | 操作、レイヤーと領域の管理、プロジェクトとファイルの保存 |
 | `engine.js` | 領域検出、画像合成、PNG切り出し、GIF・ZIP生成 |
 | `sample.png` | 動作確認用の13個入りサンプル |
