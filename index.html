@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="167x167" href="./branding/icon-167.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./branding/icon-180.png">
 <link rel="stylesheet" href="./style-v2.css">
-<script src="./engine.js" defer></script><script src="./app.js" defer></script>
+<script src="./engine.js" defer></script><script src="./app.js?v=ui-sfx-1" defer></script>
 </head>
 <body class="is-starting">
 <div id="startup-screen" class="startup-screen">
@@ -39,7 +39,7 @@
  <div class="brand"><img class="brand-wordmark" src="./branding/gralogo.png" alt="グラチョンパ" width="169" height="66"></div>
  <div class="header-actions">
   <button id="open-image"><svg><use href="#i-open"/></svg>画像を開く</button>
-  <button id="export-all" class="primary"><svg><use href="#i-out"/></svg><span>書き出す</span></button>
+  <button id="export-all" data-sound="handled" class="primary"><svg><use href="#i-out"/></svg><span>書き出す</span></button>
   <details class="project-menu"><summary title="プロジェクト" aria-label="プロジェクト"><svg><use href="#i-more"/></svg></summary><div><button id="save-project">プロジェクトを保存</button><button id="load-project">プロジェクトを開く</button><button id="load-demo">サンプルを開く</button><button id="recent-output">最近の書き出し</button></div></details>
  </div>
 </header>
@@ -55,12 +55,12 @@
     <button class="tool" data-mode="polygon" title="多角形" aria-label="多角形"><svg><use href="#i-poly"/></svg></button>
     <button class="tool" data-mode="freehand" title="フリーハンド" aria-label="フリーハンド"><svg><use href="#i-pen"/></svg></button>
    </div>
-   <div class="history"><button id="undo" title="取り消し" aria-label="取り消し"><svg><use href="#i-undo"/></svg></button><button id="redo" title="やり直し" aria-label="やり直し"><svg><use href="#i-redo"/></svg></button></div>
+   <div class="history"><button id="undo" data-sound="cancel" title="取り消し" aria-label="取り消し"><svg><use href="#i-undo"/></svg></button><button id="redo" title="やり直し" aria-label="やり直し"><svg><use href="#i-redo"/></svg></button></div>
    <label class="toggle"><input type="checkbox" id="instant"><span>囲むたび保存</span></label>
   </div>
   <div class="image-bar"><div><svg><use href="#i-image"/></svg><strong id="filename">スタンプシート.png</strong><span id="dimensions"></span></div><span id="canvas-count"></span></div>
   <div id="viewport" class="viewport"><div id="stage" class="stage"><canvas id="image-canvas"></canvas><canvas id="overlay" tabindex="0" aria-label="画像と切り出し範囲"></canvas></div></div>
-  <div class="canvas-footer"><p id="hint">領域を選択して位置や大きさを調整できます</p><button id="poly-done" hidden>図形を確定</button><div class="zoom"><button id="zoom-out" aria-label="縮小">−</button><output id="zoom-value">100%</output><button id="zoom-in" aria-label="拡大">＋</button><button id="zoom-fit" aria-label="全体表示" title="全体表示"><svg><use href="#i-fit"/></svg></button></div></div>
+  <div class="canvas-footer"><p id="hint">領域を選択して位置や大きさを調整できます</p><button id="poly-done" data-sound="handled" hidden>図形を確定</button><div class="zoom"><button id="zoom-out" aria-label="縮小">−</button><output id="zoom-value">100%</output><button id="zoom-in" aria-label="拡大">＋</button><button id="zoom-fit" aria-label="全体表示" title="全体表示"><svg><use href="#i-fit"/></svg></button></div></div>
   <section class="film"><div class="film-heading"><h2>切り出しプレビュー</h2><span id="film-count"></span><label>表示背景 <select id="preview-bg" aria-label="プレビューの表示背景"><option value="checker">市松</option><option value="white">白</option><option value="black">黒</option></select></label></div><div id="filmstrip"></div></section>
  </section>
  <aside class="inspector" aria-label="設定パネル">
@@ -82,11 +82,11 @@
    <button id="clear-folder" class="subtle" hidden>ブラウザでダウンロード</button><p id="output-example"></p>
    </div>
   </section>
-  <div class="inspector-footer"><span id="file-status" aria-live="polite">画像はブラウザ内で処理されます</span><button id="retry-output" class="subtle" hidden>失敗分を再試行</button><button id="export-selected" class="subtle">選択分を保存</button></div>
+  <div class="inspector-footer"><span id="file-status" aria-live="polite">画像はブラウザ内で処理されます</span><button id="retry-output" data-sound="handled" class="subtle" hidden>失敗分を再試行</button><button id="export-selected" data-sound="handled" class="subtle">選択分を保存</button></div>
  </aside>
 </main>
 <div id="toast" role="status" hidden></div>
-<dialog id="export-dialog"><form method="dialog" class="dialog-head"><h2>書き出しファイル</h2><button aria-label="閉じる">×</button></form><p id="export-note"></p><div id="export-links"></div></dialog>
+<dialog id="export-dialog"><form method="dialog" class="dialog-head"><h2>書き出しファイル</h2><button data-sound="cancel" aria-label="閉じる">×</button></form><p id="export-note"></p><div id="export-links"></div></dialog>
 <input hidden id="image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/heic">
 <input hidden id="layer-input" type="file" accept="image/*">
 <input hidden id="override-input" type="file" accept="image/*">
