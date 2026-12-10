@@ -11,8 +11,8 @@
 <link rel="apple-touch-icon" sizes="152x152" href="./branding/icon-152.png">
 <link rel="apple-touch-icon" sizes="167x167" href="./branding/icon-167.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./branding/icon-180.png">
-<link rel="stylesheet" href="./style-v2.css?v=image-destinations-1">
-<script src="./engine.js" defer></script><script src="./app.js?v=skip-export-dialog-1" defer></script>
+<link rel="stylesheet" href="./style-v2.css">
+<script src="./engine.js" defer></script><script src="./app.js?v=save-sound-timing-no-auto-dialog-1" defer></script>
 </head>
 <body class="is-starting">
 <div id="startup-screen" class="startup-screen">
@@ -70,7 +70,6 @@
   <section id="export" class="panel" hidden><div class="panel-title"><h2>保存設定</h2></div>
    <div class="fields">
    <label>形式<select id="format"><option>PNG</option><option>JPEG</option><option>GIF</option></select></label>
-   <label>画像1枚の保存先<select id="image-destination"><option value="standard">従来の書き出し</option><option value="download">ダウンロード／ファイル</option><option value="photos">写真アプリ（共有メニュー）</option></select></label>
    <label>ファイル名ルール<input id="name-rule" value="スタンプ_{連番:02}" autocomplete="off"><small>{元画像名}・{連番}・{連番:02} が使えます</small></label>
    <div class="field-grid"><label>開始番号<input id="start-no" type="number" value="1" min="0" max="999999"></label><label>余白（px）<input id="padding" type="number" value="0" min="0" max="512"></label></div>
    <label>最大辺（px）<input id="max-side" type="number" min="1" placeholder="元のサイズ"></label>
@@ -87,10 +86,6 @@
  </aside>
 </main>
 <div id="toast" role="status" hidden></div>
-<section id="image-save" aria-label="画像の保存" hidden>
- <div class="dialog-head"><strong id="image-save-name"></strong><button id="close-image-save" data-sound="cancel" aria-label="画像の保存を閉じる">×</button></div>
- <p id="image-save-hint"></p><div id="image-save-actions"></div>
-</section>
 <dialog id="export-dialog"><form method="dialog" class="dialog-head"><h2>書き出しファイル</h2><button data-sound="cancel" aria-label="閉じる">×</button></form><p id="export-note"></p><div id="export-links"></div></dialog>
 <input hidden id="image-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/heic">
 <input hidden id="layer-input" type="file" accept="image/*">

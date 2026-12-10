@@ -590,10 +590,8 @@ function toBlob(c,type,quality){
 }
 function makeJob(regions,forcedIndex){
   const format=$('format').value,indices=new Map(serial()),config=outputConfig();
-  const imageDestination=regions.length===1?$('image-destination').value:'standard';
   return {regions:regions.map((r,i)=>({r:copyRegions([r])[0],name:saveName(r,forcedIndex??indices.get(r.id)??i,format)})),
-    config,layers:state.layers.map(l=>({...l})),sheet:sheet(),id:source()?.id,imageDestination,
-    folder:imageDestination==='photos'?null:state.folder,name:cleanName(fileBase(state.name))||'グラチョンパ'};
+    config,layers:state.layers.map(l=>({...l})),sheet:sheet(),id:source()?.id,folder:state.folder,name:cleanName(fileBase(state.name))||'グラチョンパ'};
 }
 async function encode(region,job){
   const {config,layers,sheet:area}=job;
@@ -649,44 +647,11 @@ function directDownload(item){
   const anchor=makeLink(item.url,item.name,item.name);anchor.hidden=true;document.body.append(anchor);anchor.click();anchor.remove();
 }
 function remember(blob,name,label){
-  const item={name,label,blob,url:URL.createObjectURL(blob)};state.downloads.push(item);
+  const item={name,label,url:URL.createObjectURL(blob)};state.downloads.push(item);
   if(state.downloads.length>INSTANT_LINKS_LIMIT){
     const expired=state.downloads.shift();URL.revokeObjectURL(expired.url);
   }
   return item;
-}
-function imageShareData(item){
-  if(typeof navigator.share!=='function')return null;
-  const data={files:[new File([item.blob],item.name,{type:item.blob.type})]};
-  return !navigator.canShare||navigator.canShare(data)?data:null;
-}
-function showImageSaveActions(item,destination){
-  const photos=destination==='photos';
-  const share=imageShareData(item);
-  const actions=$('image-save-actions');
-  $('image-save-name').textContent=item.name;
-  $('image-save-hint').textContent=share
-    ?photos?'共有メニューで「画像を保存」を選択':'共有メニューで「ファイルに保存」を選択'
-    :photos?'画像の共有に対応していないため、ダウンロードできます':'ブラウザの保存先にダウンロード';
-  const download=makeLink(item.url,'ダウンロード',item.name);
-  actions.replaceChildren(download);
-  if(share){
-    const button=makeButton(photos?'写真に保存…':'ファイルに保存…',async()=>{
-      try{await navigator.share(share);$('image-save').hidden=true;}
-      catch(error){if(error.name!=='AbortError')$('image-save-hint').textContent='共有を開けませんでした。ダウンロードを選べます。';}
-    },'','primary');
-    actions.prepend(button);
-  }
-  $('image-save').hidden=false;
-}
-function saveSingleImage(file,destination){
-  const item=remember(file.blob,file.name);
-  if(destination==='photos'||(destination==='download'&&waitForSaveSound)){
-    showImageSaveActions(item,destination);
-    return file.name+' の保存準備ができました';
-  }
-  directDownload(item);
-  return file.name+' のダウンロードを開始しました';
 }
 let writeChain=Promise.resolve();
 const waitForSaveSound=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
@@ -806,10 +771,11 @@ async function writeJob(job,instant){
         }
       }catch(error){failed.push({name:item.name,message:error.message});}
     }
-    let summary=done.length+' 枚'+(job.folder?'を保存しました':'の書き出しが完了しました');
+    const summary=done.length+' 枚'+(job.folder?'を保存しました':'の書き出しが完了しました');
     if(done.length && !job.folder){
       if(instant||job.regions.length===1){
-        summary=saveSingleImage(done[0],job.imageDestination);
+        const [file]=done,item=remember(file.blob,file.name);
+        directDownload(item);
       }else{
         const zip=await E.zip(done),file=remember(zip,archiveName(job.name),done.length+' 枚をZIPでダウンロード');
         for(const item of done.slice(0,30))remember(item.blob,item.name);
@@ -822,7 +788,7 @@ async function writeJob(job,instant){
       $('retry-output').hidden=false;
     }else{
       state.failed=null;$('retry-output').hidden=true;
-      if(done.length)announce(summary);
+      if(done.length)announce(instant?done[0].name+(job.folder?' を保存しました':' をダウンロードしました'):summary);
     }
     return done;
   }finally {
@@ -904,17 +870,9 @@ action('save-folder',async()=>{
   catch(e){if(e.name==='AbortError')playUiSound('cancel');else announce('フォルダを選べません。ブラウザのダウンロードを使用します。');}
 });
 action('clear-folder',()=>{state.folder=null;$('save-folder').textContent='保存先フォルダを選ぶ';announce('ブラウザのダウンロードに切り替えました');});
-action('close-image-save',()=>$('image-save').hidden=true);
-try{
-  const saved=localStorage.getItem('image-destination');
-  if(['standard','download','photos'].includes(saved))$('image-destination').value=saved;
-}catch{}
-$('image-destination').addEventListener('change',()=>{
-  try{localStorage.setItem('image-destination',$('image-destination').value);}catch{}
-});
 $('save-folder').hidden=!hasFolder;$('clear-folder').hidden=!hasFolder;
 document.addEventListener('click',event=>{
-  const control=event.target.closest('button, summary, #export-links a, #image-save-actions a');
+  const control=event.target.closest('button, summary, #export-links a');
   if(!control||control.matches(':disabled, [data-sound="handled"]'))return;
   playUiSound(control.dataset.sound==='cancel'?'cancel':'button');
 },true);
