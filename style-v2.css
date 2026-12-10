@@ -68,3 +68,8 @@ dialog{width:min(92vw,510px);max-height:82dvh;background:var(--panel);color:var(
 .layer-name{min-width:0;text-align:left;display:block}
 .rename{flex:none;min-width:34px;padding-inline:.3rem}
 @media(pointer:coarse){.tool,.history button,.rename{min-width:42px;min-height:44px}.region-row input[type=checkbox]{width:19px;height:19px}}
+#image-save{position:fixed;inset-inline-end:16px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:4;width:min(360px,calc(100vw - 32px));padding:.75rem;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 10px 30px #0007}
+#image-save-name{overflow-wrap:anywhere;min-width:0}
+#image-save-hint{margin:.45rem 0;color:var(--muted);font-size:.85rem}
+#image-save-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+#image-save-actions a{color:#ffd0c6;padding:.45rem .15rem}
