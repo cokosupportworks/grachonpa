@@ -655,6 +655,9 @@ function remember(blob,name,label){
   return item;
 }
 let writeChain=Promise.resolve();
+const waitForSaveSound=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let manualSavePending=false;
 let soundContext;
 const saveSounds=new Map();
 function preloadSaveSounds(){
@@ -714,23 +717,42 @@ function playUiSound(kind='button'){
     }
   }catch{}
 }
-function playSaveSound(cue){
+async function playSaveSound(cue){
   if(!soundContext||!cue)return;
+  let timeout;
   try{
-    // Unlock audio during the gesture and schedule it independently of the save.
-    resumeSound();
-    loadSaveSound(cue).then(buffer=>{
-      if(!buffer)return;
+    // Resume in the gesture and allow saving if audio cannot start.
+    const ready=soundContext.state==='running'?Promise.resolve():soundContext.resume();
+    const [buffer]=await Promise.race([
+      Promise.all([loadSaveSound(cue),ready]),
+      new Promise(resolve=>{timeout=setTimeout(()=>resolve([]),2500);}),
+    ]);
+    clearTimeout(timeout);
+    if(!buffer)return;
+    await new Promise(resolve=>{
       const player=soundContext.createBufferSource();
       player.buffer=buffer;
       player.connect(soundContext.destination);
+      player.onended=()=>{
+        player.disconnect();
+        resolve();
+      };
       player.start();
-    }).catch(()=>{});
-  }catch{}
+    });
+  }catch{}finally{clearTimeout(timeout);}
 }
 function enqueue(job,instant){
-  playSaveSound(job.cue);
-  const next=writeChain.then(()=>writeJob(job,instant));
+  if(!instant&&manualSavePending)return writeChain;
+  if(!instant)manualSavePending=true;
+  const playback=playSaveSound(job.cue);
+  const next=writeChain.then(async()=>{
+    try{
+      if(waitForSaveSound)await playback;
+      return await writeJob(job,instant);
+    }finally{
+      if(!instant)manualSavePending=false;
+    }
+  });
   writeChain=next.catch(()=>{});
   return next;
 }
